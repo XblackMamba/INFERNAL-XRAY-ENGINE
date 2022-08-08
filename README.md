@@ -1,5 +1,5 @@
 # INFERNAL X-RAY OMP 
-INFERNAL X-RAY OMP - проект, представляющий собой набор правок движка/скриптов игры S.T.A.L.K.E.R.: Зов Припяти для мультиплеера.
+INFERNAL X-RAY Engine - проект, представляющий собой набор правок движка/скриптов игры S.T.A.L.K.E.R.: Зов Припяти для мультиплеера.
 
 ## Сборка
 * [Скачать](https://visualstudio.microsoft.com/ru/) Viusal Studio 2019 (достаточно Community версии).
