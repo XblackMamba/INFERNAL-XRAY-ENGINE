@@ -13,6 +13,7 @@ LPCSTR state_names			[] = {
 	"cr_",
 	"norm_",
 	"dmg_norm_",
+	"escape_",			// 15 Alun sprint fix
 	0
 };
 
@@ -53,6 +54,7 @@ LPCSTR weapon_action_names	[] = {
 LPCSTR movement_names		[] = {
 	"walk_",
 	"run_",
+	"escape_",			//2 Alun sprint fix
 	0
 };
 
