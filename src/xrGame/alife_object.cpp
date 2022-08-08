@@ -35,10 +35,12 @@ void CSE_ALifeObject::spawn_supplies		(LPCSTR ini_string)
 	);
 #pragma warning(pop)
 
-	if (ini.section_exist("spawn")) {
+	if (ini.section_exist("spawn")) 
+	{
 		LPCSTR					N,V;
 		float					p;
-		for (u32 k = 0, j; ini.r_line("spawn",k,&N,&V); k++) {
+		for (u32 k = 0, j; ini.r_line("spawn",k,&N,&V); k++) 
+		{
 			VERIFY				(xr_strlen(N));
 	
 			float f_cond						= 1.0f;
@@ -50,7 +52,8 @@ void CSE_ALifeObject::spawn_supplies		(LPCSTR ini_string)
 			j					= 1;
 			p					= 1.f;
 			
-			if (V && xr_strlen(V)) {
+			if (V && xr_strlen(V))
+			{
 				string64			buf;
 				j					= atoi(_GetItem(V, 0, buf));
 				if (!j)		j		= 1;
@@ -67,27 +70,27 @@ void CSE_ALifeObject::spawn_supplies		(LPCSTR ini_string)
 				if (nullptr != strstr(V, "scope="))
 					cur_scope = atoi(strstr(V, "scope=") + 6);
 			}
-			for (u32 i=0; i<j; ++i) {
-				if (randF(1.f) < p) {
+			for (u32 i=0; i<j; ++i)
+			{
+				if (randF(1.f) < p)
+				{
 					CSE_Abstract* E = alife().spawn_item	(N,o_Position,m_tNodeID,m_tGraphID,ID);
 					//подсоединить аддоны к оружию, если включены соответствующие флажки
 					CSE_ALifeItemWeapon* W =  smart_cast<CSE_ALifeItemWeapon*>(E);
 					if (W) {
-						CSE_ALifeItemWeapon* W =  smart_cast<CSE_ALifeItemWeapon*>(E);
-                    if (W) {
-                        if (W->m_scope_status == ALife::eAddonAttachable)
-                        {
-                            W->m_addon_flags.set(CSE_ALifeItemWeapon::eWeaponAddonScope, bScope);
-                            W->m_cur_scope = cur_scope;
-                        }
+						if (W->m_scope_status == ALife::eAddonAttachable)
+						{
+							W->m_addon_flags.set(CSE_ALifeItemWeapon::eWeaponAddonScope, bScope);
+							W->m_cur_scope = cur_scope;
+						}
 						if (W->m_silencer_status == ALife::eAddonAttachable)
 							W->m_addon_flags.set(CSE_ALifeItemWeapon::eWeaponAddonSilencer, bSilencer);
 						if (W->m_grenade_launcher_status == ALife::eAddonAttachable)
 							W->m_addon_flags.set(CSE_ALifeItemWeapon::eWeaponAddonGrenadeLauncher, bLauncher);
 					}
 					CSE_ALifeInventoryItem* IItem = smart_cast<CSE_ALifeInventoryItem*>(E);
-					if(IItem)
-						IItem->m_fCondition				= f_cond;
+					if (IItem)
+						IItem->m_fCondition = f_cond;
 				}
 			}
 		}
