@@ -502,6 +502,7 @@ void CKinematics::Visibility_Update	()
 			children.push_back				(children_invisible[_it]);	
 			swap(children_invisible[_it],children_invisible.back());
 			children_invisible.pop_back		();
+			Update_Visibility = TRUE;
 		}
 	}
 }
