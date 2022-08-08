@@ -134,7 +134,7 @@ public:
 		if (!OnServer()) return;
 		if (CheckGameFlag(F_RESTART_DISABLED))
 		{
-			Msg("Disabled restart command for this game type.");
+			Msg("Команда перезапуска была выключена для этого режима игры.");
 			return;
 		}
 
@@ -155,7 +155,7 @@ public:
 		if (!OnServer()) return;
 		if (CheckGameFlag(F_RESTART_DISABLED))
 		{
-			Msg("Disabled fast restart command for this game type.");
+			Msg("Команда быстрого перезапуска была выключена для этого режима.");
 			return;
 		}
 
@@ -365,46 +365,49 @@ struct SearcherClientByName
 
 class CCC_KickPlayerByName : public IConsole_Command {
 public:
-					CCC_KickPlayerByName(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = false; };
-	virtual void	Execute				(LPCSTR args) 
+	CCC_KickPlayerByName(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+	virtual void	Execute(LPCSTR args)
 	{
 		if (!OnServer())		return;
 
 		if (!xr_strlen(args))	return;
 		if (strchr(args, '/'))
 		{
-			Msg("!  '/' is not allowed in names!");
+			Msg("!  '/' не верно введено имя!");
 			return;
 		}
-		string4096 PlayerName	= "";
-		u32 const max_name_length	=	GP_UNIQUENICK_LEN - 1;
-		if (xr_strlen(args)>max_name_length)
+		string4096 PlayerName = "";
+		u32 const max_name_length = GP_UNIQUENICK_LEN - 1;
+		if (xr_strlen(args) > max_name_length)
 		{
-			strncpy_s				(PlayerName, args, max_name_length);
-			PlayerName[max_name_length]		= 0;
-		}else
+			strncpy_s(PlayerName, args, max_name_length);
+			PlayerName[max_name_length] = 0;
+		}
+		else
 			xr_strcpy(PlayerName, args);
 
-		xr_strlwr			(PlayerName);
-		IClient*	tmp_client = Level().Server->FindClient(SearcherClientByName(PlayerName));
+		xr_strlwr(PlayerName);
+		IClient* tmp_client = Level().Server->FindClient(SearcherClientByName(PlayerName));
 		if (tmp_client && (tmp_client != Level().Server->GetServerClient()))
 		{
-			Msg("Disconnecting : %s", PlayerName);
+			Msg("Отключен : %s", PlayerName);
 			xrClientData* tmpxrclient = static_cast<xrClientData*>(tmp_client);
 			if (!tmpxrclient->m_admin_rights.m_has_admin_rights)
 			{
-				Level().Server->DisconnectClient( tmp_client, STRING_KICKED_BY_SERVER );
-			} else
-			{
-				Msg("! Can't disconnect client with admin rights");
+				Level().Server->DisconnectClient(tmp_client, STRING_KICKED_BY_SERVER);
 			}
-		} else
+			else
+			{
+				Msg("! Невозможно отключить игрока с админ правами");
+			}
+		}
+		else
 		{
-			Msg("! Can't disconnect player [%s]", PlayerName);
+			Msg("! Невозможно отключить игрока [%s]", PlayerName);
 		}
 	};
 
-	virtual void	Info	(TInfo& I)	{xr_strcpy(I,"Kick Player by name"); }
+	virtual void	Info(TInfo& I) { xr_strcpy(I, "Kick Player by name"); }
 };
 
 static ClientID last_printed_player;
@@ -414,12 +417,12 @@ static u32		last_printed_player_banned;
 
 class CCC_KickPlayerByID : public IConsole_Command {
 public:
-					CCC_KickPlayerByID	(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = false; };
-	virtual void	Execute				(LPCSTR args) 
+	CCC_KickPlayerByID(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+	virtual void	Execute(LPCSTR args)
 	{
 		if (!g_pGameLevel || !Level().Server || !Level().Server->game) return;
-		
-		u32 len	= xr_strlen(args);
+
+		u32 len = xr_strlen(args);
 		if ((len == 0) || (len >= 128))		//one digit and raid:%u
 			return;
 		ClientID client_id(0);
@@ -427,40 +430,43 @@ public:
 		if (!strncmp(args, LAST_PRINTED_PLAYER_STR, sizeof(LAST_PRINTED_PLAYER_STR) - 1))
 		{
 			client_id = last_printed_player;
-		} else
+		}
+		else
 		{
 			u32 tmp_client_id;
 			if (sscanf_s(args, "%u", &tmp_client_id) != 1)
 			{
-				Msg("! ERROR: bad command parameters.");
-				Msg("Kick player. Format: \"sv_kick_id <player session id | \'%s\'>\". To receive list of players ids see sv_listplayers",
+				Msg("! ОШИБКА: Не верно введена команда.");
+				Msg("Выгнать игрока по ID. Пример: \"sv_kick_id <Черный id игрока | \'%s\'>\". Чтобы посмотреть черный ID игрока - введите команду: sv_listplayers",
 					LAST_PRINTED_PLAYER_STR
 				);
 				return;
 			}
 			client_id.set(tmp_client_id);
 		}
-		
-		IClient*	tmp_client = Level().Server->GetClientByID(client_id);
+
+		IClient* tmp_client = Level().Server->GetClientByID(client_id);
 
 		if (tmp_client && (tmp_client != Level().Server->GetServerClient()))
 		{
-			Msg("Disconnecting : client %u", client_id.value());
+			Msg("Отключен : client %u", client_id.value());
 			xrClientData* tmpxrclient = static_cast<xrClientData*>(tmp_client);
 			if (!tmpxrclient->m_admin_rights.m_has_admin_rights)
 			{
-				Level().Server->DisconnectClient( tmp_client, STRING_KICKED_BY_SERVER );
-			} else
-			{
-				Msg("! Can't disconnect client with admin rights %u", client_id.value());
+				Level().Server->DisconnectClient(tmp_client, STRING_KICKED_BY_SERVER);
 			}
-		} else
+			else
+			{
+				Msg("! Невозможно отключить клиент с админ правами %u", client_id.value());
+			}
+		}
+		else
 		{
-			Msg("! Can't disconnect client %u", client_id.value());
+			Msg("! Невозможно отключить клиент %u", client_id.value());
 		}
 	};
 
-	virtual void	Info	(TInfo& I)	{ xr_strcpy(I, "Kick player by ID."); }
+	virtual void	Info(TInfo& I) { xr_strcpy(I, "Kick player by ID."); }
 };
 
 
@@ -502,11 +508,11 @@ static char const * exclude_raid_from_args(LPCSTR args, LPSTR dest, size_t dest_
 
 class CCC_MakeScreenshot : public IConsole_Command {
 public:
-	CCC_MakeScreenshot (LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
-	virtual void	Execute		(LPCSTR args_) 
+	CCC_MakeScreenshot(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+	virtual void	Execute(LPCSTR args_)
 	{
 		if (!g_pGameLevel || !Level().Server || !Level().Server->game) return;
-		u32 len	= xr_strlen(args_);
+		u32 len = xr_strlen(args_);
 		if ((len == 0) || (len >= 256))		//two digits and raid:%u
 			return;
 
@@ -514,13 +520,14 @@ public:
 		if (!strncmp(args_, LAST_PRINTED_PLAYER_STR, sizeof(LAST_PRINTED_PLAYER_STR) - 1))
 		{
 			client_id = last_printed_player;
-		} else
+		}
+		else
 		{
 			u32 tmp_client_id;
 			if (sscanf_s(args_, "%u", &tmp_client_id) != 1)
 			{
-				Msg("! ERROR: bad command parameters.");
-				Msg("Make screenshot. Format: \"make_screenshot <player session id | \'%s\'> <ban_time_in_sec>\". To receive list of players ids see sv_listplayers",
+				Msg("! ОШИБКА: Неверно введена команда.");
+				Msg("Создание фотографии. Пример: \"make_screenshot <Черный ID игрока | \'%s\'> <ban_time_in_sec>\". Чтобы посмотреть черный ID игрока - введите команду: sv_listplayers",
 					LAST_PRINTED_PLAYER_STR
 				);
 				return;
@@ -530,14 +537,14 @@ public:
 		xrClientData* admin_client = exclude_command_initiator(args_);
 		if (!admin_client)
 		{
-			Msg("! ERROR: only radmin can make screenshots ...");
+			Msg("! ОШИБКА: Только админы могут создавать фотографии игроков ...");
 			return;
 		}
 		Level().Server->MakeScreenshot(admin_client->ID, client_id);
 	}
-	virtual void	Info		(TInfo& I)
+	virtual void	Info(TInfo& I)
 	{
-		xr_strcpy(I, 
+		xr_strcpy(I,
 			make_string(
 				"Make screenshot. Format: \"make_screenshot <player session id | \'%s\'> <ban_time_in_sec>\". To receive list of players ids see sv_listplayers",
 				LAST_PRINTED_PLAYER_STR
@@ -550,10 +557,10 @@ public:
 class CCC_MakeConfigDump : public IConsole_Command {
 public:
 	CCC_MakeConfigDump(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
-	virtual void	Execute		(LPCSTR args_) 
+	virtual void	Execute(LPCSTR args_)
 	{
 		if (!g_pGameLevel || !Level().Server || !Level().Server->game) return;
-		u32 len	= xr_strlen(args_);
+		u32 len = xr_strlen(args_);
 		if ((len == 0) || (len >= 256))		//two digits and raid:%u
 			return;
 
@@ -561,13 +568,14 @@ public:
 		if (!strncmp(args_, LAST_PRINTED_PLAYER_STR, sizeof(LAST_PRINTED_PLAYER_STR) - 1))
 		{
 			client_id = last_printed_player;
-		} else
+		}
+		else
 		{
 			u32 tmp_client_id;
 			if (sscanf_s(args_, "%u", &tmp_client_id) != 1)
 			{
-				Msg("! ERROR: bad command parameters.");
-				Msg("Make screenshot. Format: \"make_config_dump <player session id | \'%s\'> <ban_time_in_sec>\". To receive list of players ids see sv_listplayers",
+				Msg("! ОШИБКА: Неверно введена команда.");
+				Msg("Создание дампа. Пример: \"make_config_dump <Черный ID игрока | \'%s\'> <ban_time_in_sec>\". Чтобы посмотреть черынй ID игрока - введите команду: sv_listplayers",
 					LAST_PRINTED_PLAYER_STR
 				);
 				return;
@@ -577,14 +585,14 @@ public:
 		xrClientData* admin_client = exclude_command_initiator(args_);
 		if (!admin_client)
 		{
-			Msg("! ERROR: only radmin can make config dumps ...");
+			Msg("! ОШИБКА: только админы могут создавать дамп конфиг ...");
 			return;
 		}
 		Level().Server->MakeConfigDump(admin_client->ID, client_id);
 	}
-	virtual void	Info		(TInfo& I)
+	virtual void	Info(TInfo& I)
 	{
-		xr_strcpy(I, 
+		xr_strcpy(I,
 			make_string(
 				"Make config dump. Format: \"make_config_dump <player session id | \'%s\'> <ban_time_in_sec>\". To receive list of players ids see sv_listplayers",
 				LAST_PRINTED_PLAYER_STR
@@ -598,12 +606,12 @@ public:
 
 class CCC_SetDemoPlaySpeed : public IConsole_Command {
 public:
-					CCC_SetDemoPlaySpeed	(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = false; };
-	virtual void	Execute					(LPCSTR args) 
+	CCC_SetDemoPlaySpeed(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+	virtual void	Execute(LPCSTR args)
 	{
 		if (!Level().IsDemoPlayStarted())
 		{
-			Msg("! Demo play not started.");
+			Msg("! Видео не началось.");
 			return;
 		}
 		float new_speed;
@@ -611,7 +619,7 @@ public:
 		Level().SetDemoPlaySpeed(new_speed);
 	};
 
-	virtual void	Info	(TInfo& I){xr_strcpy(I,"Set demo play speed (0.0, 8.0]"); }
+	virtual void	Info(TInfo& I) { xr_strcpy(I, "Set demo play speed (0.0, 8.0]"); }
 }; //class CCC_SetDemoPlaySpeed
 
 class DemoPlayControlArgParser
@@ -666,12 +674,12 @@ class CCC_DemoPlayPauseOn :
 	public DemoPlayControlArgParser
 {
 public:
-					CCC_DemoPlayPauseOn		(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = false; };
-	virtual void	Execute					(LPCSTR args) 
+	CCC_DemoPlayPauseOn(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+	virtual void	Execute(LPCSTR args)
 	{
 		if (!Level().IsDemoPlayStarted())
 		{
-			Msg("! Demo play not started.");
+			Msg("! Видео не началось.");
 			return;
 		}
 		if (!ParseControlString(args))
@@ -686,7 +694,7 @@ public:
 		dp_control->pause_on(m_action, m_action_param);
 	};
 
-	virtual void	Info	(TInfo& I)
+	virtual void	Info(TInfo& I)
 	{
 		LPCSTR info_str = NULL;
 		STRCONCAT(info_str,
@@ -698,12 +706,12 @@ public:
 
 class CCC_DemoPlayCancelPauseOn : public IConsole_Command {
 public:
-					CCC_DemoPlayCancelPauseOn	(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = true; };
-	virtual void	Execute					(LPCSTR args) 
+	CCC_DemoPlayCancelPauseOn(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+	virtual void	Execute(LPCSTR args)
 	{
 		if (!Level().IsDemoPlayStarted())
 		{
-			Msg("! Demo play not started.");
+			Msg("! Видео не началось.");
 			return;
 		}
 		demoplay_control* dp_control = Level().GetDemoPlayControl();
@@ -711,7 +719,7 @@ public:
 		dp_control->cancel_pause_on();
 	};
 
-	virtual void	Info	(TInfo& I){xr_strcpy(I,"Cancels mpdemoplay_pause_on."); }
+	virtual void	Info(TInfo& I) { xr_strcpy(I, "Cancels mpdemoplay_pause_on."); }
 }; //class CCC_DemoPlayCancelPauseOn
 
 class CCC_DemoPlayRewindUntil :
@@ -719,12 +727,12 @@ class CCC_DemoPlayRewindUntil :
 	public DemoPlayControlArgParser
 {
 public:
-					CCC_DemoPlayRewindUntil	(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = false; };
-	virtual void	Execute					(LPCSTR args) 
+	CCC_DemoPlayRewindUntil(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+	virtual void	Execute(LPCSTR args)
 	{
 		if (!Level().IsDemoPlayStarted())
 		{
-			Msg("! Demo play not started.");
+			Msg("! Видео не началось.");
 			return;
 		}
 		if (!ParseControlString(args))
@@ -739,7 +747,7 @@ public:
 		dp_control->rewind_until(m_action, m_action_param);
 	};
 
-	virtual void	Info	(TInfo& I)
+	virtual void	Info(TInfo& I)
 	{
 		LPCSTR info_str = NULL;
 		STRCONCAT(info_str,
@@ -751,12 +759,12 @@ public:
 
 class CCC_DemoPlayStopRewind : public IConsole_Command {
 public:
-					CCC_DemoPlayStopRewind	(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = true; };
-	virtual void	Execute					(LPCSTR args) 
+	CCC_DemoPlayStopRewind(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+	virtual void	Execute(LPCSTR args)
 	{
 		if (!Level().IsDemoPlayStarted())
 		{
-			Msg("! Demo play not started.");
+			Msg("! Видео не началось.");
 			return;
 		}
 		demoplay_control* dp_control = Level().GetDemoPlayControl();
@@ -764,69 +772,69 @@ public:
 		dp_control->stop_rewind();
 	};
 
-	virtual void	Info	(TInfo& I){xr_strcpy(I,"Stops rewinding (mpdemoplay_rewind_until)."); }
+	virtual void	Info(TInfo& I) { xr_strcpy(I, "Stops rewinding (mpdemoplay_rewind_until)."); }
 }; //class CCC_DemoPlayStopRewind
 
 class CCC_DemoPlayRestart : public IConsole_Command {
 public:
-					CCC_DemoPlayRestart	(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = true; };
-	virtual void	Execute					(LPCSTR args) 
+	CCC_DemoPlayRestart(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+	virtual void	Execute(LPCSTR args)
 	{
 		if (!Level().IsDemoPlay())
 		{
-			Msg("! No demo play started.");
+			Msg("! Не началась видеозапись.");
 			return;
 		}
 		Level().RestartPlayDemo();
 	};
 
-	virtual void	Info	(TInfo& I){xr_strcpy(I,"Restarts playing demo."); }
+	virtual void	Info(TInfo& I) { xr_strcpy(I, "Restarts playing demo."); }
 }; //class CCC_DemoPlayRestart
 
 
 
 class CCC_MulDemoPlaySpeed : public IConsole_Command {
 public:
-					CCC_MulDemoPlaySpeed(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = true; };
-	virtual void	Execute(LPCSTR args) 
+	CCC_MulDemoPlaySpeed(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+	virtual void	Execute(LPCSTR args)
 	{
 		if (!Level().IsDemoPlayStarted())
 		{
-			Msg("! Demo play not started.");
+			Msg("! Видео не началось.");
 			return;
 		}
 		Level().SetDemoPlaySpeed(Level().GetDemoPlaySpeed() * 2);
 	};
 
-	virtual void	Info	(TInfo& I){xr_strcpy(I,"Increases demo play speed"); };
+	virtual void	Info(TInfo& I) { xr_strcpy(I, "Increases demo play speed"); };
 };
 
 class CCC_DivDemoPlaySpeed : public IConsole_Command {
 public:
-					CCC_DivDemoPlaySpeed(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = true; };
-	virtual void	Execute(LPCSTR args) 
+	CCC_DivDemoPlaySpeed(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+	virtual void	Execute(LPCSTR args)
 	{
 		if (!Level().IsDemoPlayStarted())
 		{
-			Msg("! Demo play not started.");
+			Msg("! Видео не началось.");
 			return;
 		}
 		float curr_demo_speed = Level().GetDemoPlaySpeed();
 		if (curr_demo_speed <= 0.2f)
 		{
-			Msg("! Can't decrease demo speed");
+			Msg("! Невозможно уменьшить скорость видео");
 			return;
 		}
 		Level().SetDemoPlaySpeed(curr_demo_speed / 2);
 	};
 
-	virtual void	Info	(TInfo& I){xr_strcpy(I,"Decreases demo play speed"); };
+	virtual void	Info(TInfo& I) { xr_strcpy(I, "Decreases demo play speed"); };
 };
 
 class CCC_ScreenshotAllPlayers : public IConsole_Command {
 public:
-	CCC_ScreenshotAllPlayers (LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
-	virtual void	Execute		(LPCSTR args_) 
+	CCC_ScreenshotAllPlayers(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+	virtual void	Execute(LPCSTR args_)
 	{
 		if (!g_pGameLevel || !Level().Server) return;
 		struct ScreenshotMaker
@@ -841,23 +849,23 @@ public:
 		tmp_functor.admin_client = exclude_command_initiator(args_);
 		if (!tmp_functor.admin_client)
 		{
-			Msg("! ERROR: only radmin can make screenshots (use \"ra login\")");
+			Msg("! ОШИБКА: только админы могут создавать фотографии (авторизуйтесь командой \"ra login\")");
 			return;
 		}
 		Level().Server->ForEachClientDo(tmp_functor);
 	}
-	virtual void	Info		(TInfo& I)
+	virtual void	Info(TInfo& I)
 	{
-		xr_strcpy(I, 
-			"Make screenshot of each player in the game. Format: \"screenshot_all");
+		xr_strcpy(I,
+			"Сделать фотографию каждого игрока в игре. Пример: \"screenshot_all");
 	}
 
 }; //class CCC_ScreenshotAllPlayers
 
 class CCC_ConfigsDumpAll : public IConsole_Command {
 public:
-	CCC_ConfigsDumpAll (LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
-	virtual void	Execute		(LPCSTR args_) 
+	CCC_ConfigsDumpAll(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+	virtual void	Execute(LPCSTR args_)
 	{
 		if (!g_pGameLevel || !Level().Server) return;
 		struct ConfigDumper
@@ -872,15 +880,15 @@ public:
 		tmp_functor.admin_client = exclude_command_initiator(args_);
 		if (!tmp_functor.admin_client)
 		{
-			Msg("! ERROR: only radmin can make config dumps (use \"ra login\")");
+			Msg("! ОШИБКА: только админ может создавать дамп конфиг (авторизуйтесь командой \"ra login\")");
 			return;
 		}
 		Level().Server->ForEachClientDo(tmp_functor);
 	}
-	virtual void	Info		(TInfo& I)
+	virtual void	Info(TInfo& I)
 	{
-		xr_strcpy(I, 
-			"Make config dump of each player in the game. Format: \"config_dump_all");
+		xr_strcpy(I,
+			"Создать дамп конфиг каждого игрока в игре. Пример: \"config_dump_all");
 	}
 }; //class CCC_ConfigsDumpAll
 
@@ -1005,25 +1013,26 @@ public:
 class CCC_UnBanPlayerByIndex : public IConsole_Command {
 public:
 	CCC_UnBanPlayerByIndex(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
-	virtual void	Execute		(LPCSTR args_) 
+	virtual void	Execute(LPCSTR args_)
 	{
 		if (!g_pGameLevel || !Level().Server || !Level().Server->game) return;
-		game_sv_mp*	tmp_sv_game = smart_cast<game_sv_mp*>(Level().Server->game);
+		game_sv_mp* tmp_sv_game = smart_cast<game_sv_mp*>(Level().Server->game);
 		if (!tmp_sv_game) return;
-		u32 len	= xr_strlen(args_);
+		u32 len = xr_strlen(args_);
 		if ((len == 0) || (len >= 64))		//one digit and raid:%u
 			return;
-		
+
 		if (!strncmp(args_, LAST_PRINTED_PLAYER_BANNED_STR, sizeof(LAST_PRINTED_PLAYER_BANNED_STR) - 1))
 		{
 			tmp_sv_game->UnBanPlayer(last_printed_player_banned);
-		} else
+		}
+		else
 		{
 			size_t player_index = 0;
 			if (sscanf_s(args_, "%u", &player_index) != 1)
 			{
-				Msg("! ERROR: bad command parameters.");
-				Msg(" Unban player. Format: \"sv_unbanplayer <banned player index | \'%s\'>. To receive list of banned players se sv_listplayers_banned",
+				Msg("! ОШИБКА: Неверно введена команда.");
+				Msg(" Разбан игрока. Пример: \"sv_unbanplayer <Черный ID игрока | \'%s\'>. Чтобы посмотреть забаненых игроков - введите команду: sv_listplayers_banned",
 					LAST_PRINTED_PLAYER_BANNED_STR
 				);
 				return;
@@ -1031,151 +1040,153 @@ public:
 			tmp_sv_game->UnBanPlayer(player_index);
 		}
 	}
-	virtual void	Info		(TInfo& I)
+	virtual void	Info(TInfo& I)
 	{
 		xr_strcpy(I,
 			make_string(
-				"Unban player. Format: \"sv_unbanplayer <banned player index | \'%s\'>. To receive list of banned players see sv_listplayers_banned",
+				"Разбан игрока. Пример: \"sv_unbanplayer <Черный ID игрока | \'%s\'>. Чтобы посмотреть забаненых игроков - введите команду: sv_listplayers_banned",
 				LAST_PRINTED_PLAYER_BANNED_STR
 			).c_str()
 		);
 	}
 };
 
-	
+
 class CCC_BanPlayerByName : public IConsole_Command {
 public:
-					CCC_BanPlayerByName	(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = false; };
-	virtual void	Execute				(LPCSTR args_) 
+	CCC_BanPlayerByName(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+	virtual void	Execute(LPCSTR args_)
 	{
 		if (!g_pGameLevel || !Level().Server || !Level().Server->game) return;
 		string4096				buff;
-		xr_strcpy					(buff, args_);
-		u32 len					= xr_strlen(buff);
-		
-		if (0==len) 
+		xr_strcpy(buff, args_);
+		u32 len = xr_strlen(buff);
+
+		if (0 == len)
 			return;
 
 		string1024				digits;
-		LPSTR					p = buff+len-1;
-		while(isdigit(*p))
+		LPSTR					p = buff + len - 1;
+		while (isdigit(*p))
 		{
 			if (p == buff) break;
 			--p;
 		}
-		R_ASSERT				(p>=buff);
-		xr_strcpy					(digits,p);
-		*p						= 0;
+		R_ASSERT(p >= buff);
+		xr_strcpy(digits, p);
+		*p = 0;
 		if (!xr_strlen(buff))
 		{
-			Msg("incorrect parameter passed. bad name.");
+			Msg("Неверно введена команда. Неверно имя игрока.");
 			return;
 		}
-		
-		u32 ban_time			= atol(digits);
-		if(ban_time==0)
+
+		u32 ban_time = atol(digits);
+		if (ban_time == 0)
 		{
-			Msg("incorrect parameters passed.  name and time required");
+			Msg("Неверно введена команда. Введите время и имя игрока");
 			return;
 		}
-		string4096 PlayerName		= "";
-		u32 const max_name_length	=	GP_UNIQUENICK_LEN - 1;
-		if (xr_strlen(buff)>max_name_length)
+		string4096 PlayerName = "";
+		u32 const max_name_length = GP_UNIQUENICK_LEN - 1;
+		if (xr_strlen(buff) > max_name_length)
 		{
 
-			strncpy_s				(PlayerName, buff, max_name_length);
-			PlayerName[max_name_length]		= 0;
-		}else
-			xr_strcpy				(PlayerName, buff);
+			strncpy_s(PlayerName, buff, max_name_length);
+			PlayerName[max_name_length] = 0;
+		}
+		else
+			xr_strcpy(PlayerName, buff);
 
-		xr_strlwr			(PlayerName);
+		xr_strlwr(PlayerName);
 
-		IClient*	tmp_client = Level().Server->FindClient(SearcherClientByName(PlayerName));
+		IClient* tmp_client = Level().Server->FindClient(SearcherClientByName(PlayerName));
 		if (tmp_client && (tmp_client != Level().Server->GetServerClient()))
 		{
-			Msg("Disconnecting and Banning: %s", PlayerName);
+			Msg("Отключен и забанен: %s", PlayerName);
 			Level().Server->BanClient(tmp_client, ban_time);
-			Level().Server->DisconnectClient(tmp_client, STRING_KICKED_BY_SERVER );
-		} else
+			Level().Server->DisconnectClient(tmp_client, STRING_KICKED_BY_SERVER);
+		}
+		else
 		{
-			Msg("! Can't disconnect player [%s]", PlayerName);
+			Msg("! Невозможно отключить игрока [%s]", PlayerName);
 		}
 	};
 
-	virtual void	Info	(TInfo& I){xr_strcpy(I,"Ban Player by Name"); }
+	virtual void	Info(TInfo& I) { xr_strcpy(I, "Ban Player by Name"); }
 };
 
 
 class CCC_BanPlayerByIP : public IConsole_Command {
 public:
-					CCC_BanPlayerByIP	(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = false; };
-	virtual void	Execute				(LPCSTR args_) 
+	CCC_BanPlayerByIP(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+	virtual void	Execute(LPCSTR args_)
 	{
 		if (!g_pGameLevel || !Level().Server) return;
-//-----------
+		//-----------
 		string4096					buff;
-		exclude_raid_from_args		(args_, buff, sizeof(buff)); //xr_strcpy(buff, args_);
-		
-		u32 len					= xr_strlen(buff);
-		if (0==len) 
+		exclude_raid_from_args(args_, buff, sizeof(buff)); //xr_strcpy(buff, args_);
+
+		u32 len = xr_strlen(buff);
+		if (0 == len)
 			return;
 
 		string1024				digits;
-		LPSTR					p = buff+len-1;
-		while(isdigit(*p))
+		LPSTR					p = buff + len - 1;
+		while (isdigit(*p))
 		{
 			if (p == buff) break;
 			--p;
 		}
-		R_ASSERT				(p>=buff);
-		xr_strcpy					(digits,p);
-		*p						= 0;
+		R_ASSERT(p >= buff);
+		xr_strcpy(digits, p);
+		*p = 0;
 		if (!xr_strlen(buff))
 		{
-			Msg("incorrect parameter passed. bad IP address.");
+			Msg("Неверно введена команда. Неверный IP адрес.");
 			return;
 		}
-		u32 ban_time			= atol(digits);
-		if(ban_time==0)
+		u32 ban_time = atol(digits);
+		if (ban_time == 0)
 		{
-			Msg("incorrect parameters passed.  IP and time required");
+			Msg("Неверно введена команда. Введите IP адрес и время");
 			return;
 		}
 
 		string1024				s_ip_addr;
-		xr_strcpy					(s_ip_addr, buff);
-//-----------
+		xr_strcpy(s_ip_addr, buff);
+		//-----------
 
 		ip_address							Address;
-		Address.set							(s_ip_addr);
-		Msg									("Disconnecting and Banning: %s",Address.to_string().c_str() ); 
-		Level().Server->BanAddress			(Address, ban_time);
-		Level().Server->DisconnectAddress	(Address, STRING_KICKED_BY_SERVER);
+		Address.set(s_ip_addr);
+		Msg("Отключен и забанен: %s", Address.to_string().c_str());
+		Level().Server->BanAddress(Address, ban_time);
+		Level().Server->DisconnectAddress(Address, STRING_KICKED_BY_SERVER);
 	};
 
-	virtual void	Info	(TInfo& I){xr_strcpy(I,"Ban Player by IP. Format: \"sb_banplayer_ip <ip address>\""); }
+	virtual void	Info(TInfo& I) { xr_strcpy(I, "Забанить игрока по IP. Пример: \"sv_banplayer_ip <IP адрес>\""); }
 };
 
 class CCC_UnBanPlayerByIP : public IConsole_Command {
 public:
-					CCC_UnBanPlayerByIP	(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = false; };
-	virtual void	Execute				(LPCSTR args) 
+	CCC_UnBanPlayerByIP(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+	virtual void	Execute(LPCSTR args)
 	{
 		if (!g_pGameLevel || !Level().Server) return;
 
 		if (!xr_strlen(args)) return;
 
 		string4096					buff;
-		exclude_raid_from_args		(args, buff, sizeof(buff)); //xr_strcpy(buff, args_);
-		if (!xr_strlen(buff)) 
+		exclude_raid_from_args(args, buff, sizeof(buff)); //xr_strcpy(buff, args_);
+		if (!xr_strlen(buff))
 			return;
 
 		ip_address						Address;
-		Address.set						(buff);
-		Level().Server->UnBanAddress	(Address);
+		Address.set(buff);
+		Level().Server->UnBanAddress(Address);
 	};
 
-	virtual void	Info	(TInfo& I){xr_strcpy(I,"UnBan Player by IP. Format: \"sv_unbanplayer_ip <ip address>\"");}
+	virtual void	Info(TInfo& I) { xr_strcpy(I, "Разбанить игрока по IP. Пример: \"sv_unbanplayer_ip <IP адрес>\""); }
 };
 
 
@@ -1312,11 +1323,11 @@ public:
 
 class CCC_ListPlayers_Banned : public IConsole_Command {
 public:
-					CCC_ListPlayers_Banned	(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = true; };
-	virtual void	Execute					(LPCSTR args) 
+	CCC_ListPlayers_Banned(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+	virtual void	Execute(LPCSTR args)
 	{
 		if (!g_pGameLevel || !Level().Server || !Level().Server->game) return;
-		game_sv_mp*	tmp_sv_game = smart_cast<game_sv_mp*>(Level().Server->game);
+		game_sv_mp* tmp_sv_game = smart_cast<game_sv_mp*>(Level().Server->game);
 		if (!tmp_sv_game) return;
 		string512 tmp_dest;
 		string512 filter_dest = "";
@@ -1329,7 +1340,7 @@ public:
 		Level().Server->Print_Banned_Addreses();
 	};
 
-	virtual void	Info	(TInfo& I){xr_strcpy(I,"List of Banned Players. Format: \"sv_listplayers_banned [ filter string ]\""); }
+	virtual void	Info(TInfo& I) { xr_strcpy(I, "Список забаненых игроков. Пример: \"sv_listplayers_banned [ filter string ]\""); }
 };
 
 class CCC_ChangeLevelGameType : public IConsole_Command {
@@ -1547,144 +1558,144 @@ public:
 
 class CCC_Vote_Start : public IConsole_Command {
 public:
-					CCC_Vote_Start		(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = false; };
-	virtual void	Execute				(LPCSTR args) 
+	CCC_Vote_Start(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+	virtual void	Execute(LPCSTR args)
 	{
 		if (IsGameTypeSingle())
 		{
-			Msg("! Only for multiplayer games!");
+			Msg("! Только для сетевой игры!");
 			return;
 		}
 
 		if (!Game().IsVotingEnabled())
 		{
-			Msg("! Voting is disabled by server!");
+			Msg("! Голосование отключено на сервере!");
 			return;
 		}
 		if (Game().IsVotingActive())
 		{
-			Msg("! There is voting already!");
+			Msg("! Сейчас идет голосование!");
 			return;
 		}
 
 		u16 game_phase = Game().Phase();
 		if ((game_phase != GAME_PHASE_INPROGRESS) && (game_phase != GAME_PHASE_PENDING))
 		{
-			Msg("! Voting is allowed only when game is in progress!");
+			Msg("! Голосование разрешено только во время игры!");
 			return;
 		};
 
-		Game().SendStartVoteMessage(args);		
+		Game().SendStartVoteMessage(args);
 	};
 
-	virtual void	Info	(TInfo& I){xr_strcpy(I,"Starts Voting"); };
+	virtual void	Info(TInfo& I) { xr_strcpy(I, "Starts Voting"); };
 };
 
 class CCC_Vote_Stop : public IConsole_Command {
 public:
-					CCC_Vote_Stop	(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = true; };
-	virtual void	Execute			(LPCSTR args) 
+	CCC_Vote_Stop(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+	virtual void	Execute(LPCSTR args)
 	{
 		if (!OnServer()) return;
 
 		if (IsGameTypeSingle())
 		{
-			Msg("! Only for multiplayer games!");
+			Msg("! Только для сетевой игры!");
 			return;
 		}
 
 		if (!Level().Server->game->IsVotingEnabled())
 		{
-			Msg("! Voting is disabled by server!");
+			Msg("! Голосование отключено на сервере!");
 			return;
 		}
 
 		if (!Level().Server->game->IsVotingActive())
 		{
-			Msg("! Currently there is no active voting!");
+			Msg("! В данный момент активного голосования нет!");
 			return;
 		}
 
 		if (Level().Server->game->Phase() != GAME_PHASE_INPROGRESS)
 		{
-			Msg("! Voting is allowed only when game is in progress!");
+			Msg("! Голосование разрешено только во время игры!");
 			return;
 		};
 
 		Level().Server->game->OnVoteStop();
 	};
 
-	virtual void	Info	(TInfo& I)	{xr_strcpy(I,"Stops Current Voting"); };
+	virtual void	Info(TInfo& I) { xr_strcpy(I, "Stops Current Voting"); };
 };
 
 class CCC_Vote_Yes : public IConsole_Command {
 public:
-					CCC_Vote_Yes(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = true; };
-	virtual void	Execute(LPCSTR args) 
+	CCC_Vote_Yes(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+	virtual void	Execute(LPCSTR args)
 	{
 		if (IsGameTypeSingle())
 		{
-			Msg("! Only for multiplayer games!");
+			Msg("! Только для сетевой игры!");
 			return;
 		}
 
 		if (!Game().IsVotingEnabled())
 		{
-			Msg("! Voting is disabled by server!");
+			Msg("! Голосование отключено на сервере!");
 			return;
 		}
 
 		if (!Game().IsVotingActive())
 		{
-			Msg("! Currently there is no active voting!");
+			Msg("! В данный момент активного голосования нет!");
 			return;
 		}
 
 		if (Game().Phase() != GAME_PHASE_INPROGRESS)
 		{
-			Msg("! Voting is allowed only when game is in progress!");
+			Msg("! Голосование разрешено только во время игры!");
 			return;
 		};
 
 		Game().SendVoteYesMessage();
 	};
 
-	virtual void	Info	(TInfo& I){xr_strcpy(I,"Vote Yes"); };
+	virtual void	Info(TInfo& I) { xr_strcpy(I, "Vote Yes"); };
 };
 
 class CCC_Vote_No : public IConsole_Command {
 public:
-					CCC_Vote_No	(LPCSTR N) : IConsole_Command(N)  { bEmptyArgsHandled = true; };
-	virtual void	Execute		(LPCSTR args) 
+	CCC_Vote_No(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+	virtual void	Execute(LPCSTR args)
 	{
 		if (IsGameTypeSingle())
 		{
-			Msg("! Only for multiplayer games!");
+			Msg("! Только для сетевой игры!");
 			return;
 		}
 
 		if (!Game().IsVotingEnabled())
 		{
-			Msg("! Voting is disabled by server!");
+			Msg("! Голосование отключено на сервере!");
 			return;
 		}
 
 		if (!Game().IsVotingActive())
 		{
-			Msg("! Currently there is no active voting!");
+			Msg("! В данный момент активного голосования нет!");
 			return;
 		}
 
 		if (Game().Phase() != GAME_PHASE_INPROGRESS)
 		{
-			Msg("! Voting is allowed only when game is in progress!");
+			Msg("! Голосование разрешено только во время игры!");
 			return;
 		};
 
 		Game().SendVoteNoMessage();
 	};
 
-	virtual void	Info	(TInfo& I)	{xr_strcpy(I,"Vote No"); };
+	virtual void	Info(TInfo& I) { xr_strcpy(I, "Vote No"); };
 };
 
 class CCC_StartTimeEnvironment: public IConsole_Command {
@@ -1737,7 +1748,7 @@ public:
 		game_sv_mp* sv_game = smart_cast<game_sv_mp*>(Level().Server->game);
 		if (!sv_game)
 		{
-			Msg("! Server multiplayer game instance not present");
+			Msg("! Статистика сетевой игры на сервере отсутствует");
 			return;
 		}
 		sv_game->DumpRoundStatistics();
@@ -1775,7 +1786,7 @@ public:
 		
 		Level().GetServerAddress(Address, &dwPort);
 
-		Msg("Server Address - %s:%i",Address.to_string().c_str(), dwPort);
+		Msg("IP адрес сервера - %s:%i", Address.to_string().c_str(), dwPort);
 	};
 
 	virtual void	Info	(TInfo& I){xr_strcpy(I,"List Players"); }
@@ -1870,7 +1881,7 @@ public:
 
 				Level().Send(P,net_flags(TRUE,TRUE));
 			}else
-				Msg("2 args(user pass) needed");
+				Msg("Для авторизации введите: ra login (логин) (пароль)");
 		}
 		else
 		if(strstr(arguments,"logout")==arguments)
@@ -2006,8 +2017,8 @@ public:
 
 		if (sscanf_s(buff, "%u %s", &tmp_client_id, &section, sizeof(section)) != 2)
 		{
-			Msg("! ERROR: bad command parameters.");
-			Msg("Spawn item to player. Format: \"sv_spawn_to_player_inv <player session id> <item section>\"");
+			Msg("! ОШИБКА: Неверно введена команда.");
+			Msg("Выдать игроку предмет. Пример: \"sv_spawn_to_player_inv <Черный ID игрока> <название предмета>\"");
 			return;
 		}
 		client_id.set(tmp_client_id);
@@ -2019,7 +2030,7 @@ public:
 		}
 		else
 		{
-			Msg("! Can't spawn item to client %u", client_id.value());
+			Msg("! Невозможно выдать предмет клиенту %u", client_id.value());
 		}
 	}
 	virtual void		Save(IWriter *F) {};
@@ -2044,8 +2055,8 @@ public:
 
 		if (sscanf_s(buff, "%hu %s", &tmp_id, &section, sizeof(section)) != 2)
 		{
-			Msg("! ERROR: bad command parameters.");
-			Msg("Spawn item by ID. Format: \"sv_spawn_to_obj_with_id <player id> <item section>\"");
+			Msg("! ОШИБКА: Неверно введена команда.");
+			Msg("Выдать предмет игроку по черному ID. Format: \"sv_spawn_to_obj_with_id <Черный ID игрока> <название предмета>\"");
 			return;
 		}
 
@@ -2055,7 +2066,7 @@ public:
 		}
 		else
 		{
-			Msg("! Can't spawn item to parent %u", tmp_id);
+			Msg("! Невозможно выдать предмет игроку %u", tmp_id);
 		}
 	}
 	virtual void		Save(IWriter *F) {};
@@ -2080,8 +2091,8 @@ public:
 
 		if (sscanf_s(buff, "%s %f %f %f", &section, sizeof(section), &vec.x, &vec.y, &vec.z) != 4)
 		{
-			Msg("! ERROR: bad command parameters.");
-			Msg("Spawn object. Format: \"sv_spawn_on_position <item section> <position>\"");
+			Msg("! ОШИБКА: Неверно введена команда.");
+			Msg("Создать объект. Пример: \"sv_spawn_on_position <название предмета> <позиция>\"");
 			return;
 		}
 		srv->SpawnItemToPos(section, vec);
@@ -2107,8 +2118,8 @@ public:
 		}
 		else
 		{
-			Msg("! ERROR: bad command parameters.");
-			Msg("Spawn item to player. Format: \"g_spawn_to_inv <item section>\"");
+			Msg("! ОШИБКА: Неверно введена команда.");
+			Msg("Выдать предмет игроку по наведению прицела. Format: \"g_spawn_to_inv <название предмета>\"");
 			return;
 		}
 	}
@@ -2140,7 +2151,7 @@ public:
 
 			if (RQ.O)
 			{
-				Msg("! ERROR: Can spawn only on ground");
+				Msg("! ОШИБКА: Возможно создать объект только на земле");
 				return;
 			}
 
@@ -2157,8 +2168,8 @@ public:
 		}
 		else
 		{
-			Msg("! ERROR: bad command parameters.");
-			Msg("Spawn item. Format: \"g_spawn <item section>\"");
+			Msg("! ОШИБКА: Неверно введена команда.");
+			Msg("Создание предмета. Пример: \"g_spawn <название предмета>\"");
 			return;
 		}
 	}
@@ -2200,13 +2211,13 @@ public:
 			}
 			else
 			{
-				Msg("! ERROR: cant spawn to inventory.");
+				Msg("! ОШИБКА: невозможно создать предмет в инвентарь.");
 			}
 		}
 		else
 		{
-			Msg("! ERROR: bad command parameters.");
-			Msg("Spawn item. Format: \"g_spawn_to_inv <item section>\"");
+			Msg("! ОШИБКА: Неверно введена команда.");
+			Msg("Создание предмета. Пример: \"g_spawn_to_inv <название предмета>\"");
 			return;
 		}
 	}
@@ -2243,8 +2254,8 @@ public:
 
 		if (sscanf_s(buff, "%u %d", &tmp_client_id, &money) != 2)
 		{
-			Msg("! ERROR: bad command parameters.");
-			Msg("Give money to player. Format: \"sv_give_money <player session id> <money>\"");
+			Msg("! ОШИБКА: Неверно введена команда.");
+			Msg("Выдать игроку деньги. Пример: \"sv_give_money <Черный ID игрока> <кол-во денег>\"");
 			return;
 		}
 		client_id.set(tmp_client_id);
@@ -2261,7 +2272,7 @@ public:
 
 			if (total_money > std::numeric_limits<s32>().max())
 			{
-				Msg("! The limit of the maximum amount of money has been exceeded");
+				Msg("! Превышен лимит максимальной суммы денег");
 				return;
 			}
 
@@ -2270,7 +2281,7 @@ public:
 		}
 		else
 		{
-			Msg("! Can't give money to client %u", client_id.value());
+			Msg("! Невозможно выдать деньги игроку. Черный ID %u", client_id.value());
 		}
 	}
 };
@@ -2311,12 +2322,12 @@ public:
 
 		if (sscanf_s(args, "%d %s", &money, &name, sizeof(name)) != 2)
 		{
-			Msg("! Transfer money to player. Format: \"transfer_money <money> <player name>\"");
+			Msg("! Перевод деньги игроку. Пример: \"transfer_money <кол-во денег> <имя игрока>\"");
 			return;
 		}
 		if (Game().local_player->money_for_round < money)
 		{
-			Msg("! You don't have enough money!");
+			Msg("! У вас недостаточно денег!");
 			return;
 		}
 		
@@ -2351,11 +2362,11 @@ public:
 
 		if (wasSent)
 		{
-			Msg("- The money was transferred successfully!");
+			Msg("- Деньги были переведены успешно!");
 		}
 		else
 		{
-			Msg("! Failed to send money to player with name: \"%s\".", name);
+			Msg("! Не удалось отправить деньги игроку с именем: \"%s\".", name);
 		}
 	}
 };
@@ -2379,8 +2390,8 @@ public:
 		u32 value;
 		if (sscanf_s(buff, "%u %u", &tmp_client_id, &value) != 2)
 		{
-			Msg("! ERROR: bad command parameters.");
-			Msg("Set no clip for player. Format: \"sv_set_no_clip <player session id> <value>\"");
+			Msg("! ОШИБКА: Неверно введена команда.");
+			Msg("Установить режим полета игроку. Пример: \"sv_set_no_clip <Черный ID игрока> <0,1>\"");
 			return;
 		}
 		client_id.set(tmp_client_id);
@@ -2394,7 +2405,7 @@ public:
 		}
 		else
 		{
-			Msg("! Can't set no clip for player with client id %u", client_id.value());
+			Msg("! Невозможно установить режим полета. Черный ID %u", client_id.value());
 		}
 	}
 };
@@ -2419,8 +2430,8 @@ public:
 		
 		if (sscanf_s(buff, "%u %u", &tmp_client_id, &value) != 2)
 		{
-			Msg("! ERROR: bad command parameters.");
-			Msg("Set no clip for player. Format: \"sv_set_invis <player session id> <value>\"");
+			Msg("! ОШИБКА: Неверно введена команда.");
+			Msg("Установить невидимость игроку. Пример: \"sv_set_invis <Черный ID игрока> <0,1>\"");
 			return;
 		}
 
@@ -2435,7 +2446,7 @@ public:
 		}
 		else
 		{
-			Msg("! Can't set invis for player with client id %u", client_id.value());
+			Msg("! Невозможно установить невидимость игроку. Черный ID %u", client_id.value());
 		}
 	}
 };
@@ -2458,8 +2469,8 @@ public:
 		u32 tmp_client_id;
 		if (sscanf_s(buff, "%u", &tmp_client_id) != 1)
 		{
-			Msg("! ERROR: bad command parameters.");
-			Msg("Move player to rpoint. Format: \"sv_move_player_to_rpoint <player session id>\"");
+			Msg("! ОШИБКА: Неверно введена команда.");
+			Msg("Телепортировать игрока на rpoint. Пример: \"sv_move_player_to_rpoint <Черный ID игрока>\"");
 			return;
 		}
 		client_id.set(tmp_client_id);
@@ -2467,7 +2478,7 @@ public:
 		xrClientData* CL = static_cast<xrClientData*>(Level().Server->GetClientByID(client_id));
 		if (!CL || !CL->net_Ready || !CL->owner || !CL->ps || CL->ps->testFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD))
 		{
-			Msg("! Can't move player to rpoint %u", client_id.value());
+			Msg("! Невозможно переместить игрока к rpoint. Черный ID %u", client_id.value());
 			return;
 		}
 
@@ -2497,8 +2508,8 @@ public:
 		u32 value;
 		if (sscanf_s(buff, "%u %u", &tmp_client_id, &value) != 2)
 		{
-			Msg("! ERROR: bad command parameters.");
-			Msg("Set god mode for player. Format: \"sv_set_god_mode <player session id> <value>\"");
+			Msg("! ОШИБКА: Неверно введена команда.");
+			Msg("Установить бессмертие игроку. Пример: \"sv_set_god_mode <Черный ID игрока> <0,1>\"");
 			return;
 		}
 		client_id.set(tmp_client_id);
@@ -2512,7 +2523,7 @@ public:
 		}
 		else
 		{
-			Msg("! Can't set god mode for player with client id %u", client_id.value());
+			Msg("! Невозможно установить бессмертие игроку. Черный ID %u", client_id.value());
 		}
 	}
 };
@@ -2536,8 +2547,8 @@ public:
 		}
 		else
 		{
-			Msg("! ERROR: bad command parameters.");
-			Msg("Set noclip for self. Format: \"adm_no_clip [0,1]\"");
+			Msg("! ОШИБКА: Неверно введена команда.");
+			Msg("Установить режим полета. Пример: \"adm_no_clip [0,1]\"");
 			return;
 		}
 	}
@@ -2562,8 +2573,8 @@ public:
 		}
 		else
 		{
-			Msg("! ERROR: bad command parameters.");
-			Msg("Set noclip for self. Format: \"adm_invis [0,1]\"");
+			Msg("! ОШИБКА: Неверно введена команда.");
+			Msg("Установить невидимость. Пример: \"adm_invis [0,1]\"");
 			return;
 		}
 	}
@@ -2588,8 +2599,8 @@ public:
 		}
 		else
 		{
-			Msg("! ERROR: bad command parameters.");
-			Msg("Set noclip for self. Format: \"adm_god_mode [0,1]\"");
+			Msg("! ОШИБКА: Неверно введена команда.");
+			Msg("Установить бессмертие. Пример: \"adm_god_mode [0,1]\"");
 			return;
 		}
 	}
@@ -2620,8 +2631,8 @@ public:
  
 			if (sscanf_s(buff, "%u", &tmp_client_id) != 1)
 			{
-				Msg("! ERROR: bad command parameters.");
-				Msg("Set god mode for player. Format: \"adm_unlimated_ammo <player session id>\"");
+				Msg("! ОШИБКА: Неверно введена команда.");
+				Msg("Установить бесконечные патроны игроку. Пример: \"adm_unlimated_ammo <Черный ID игроку>\"");
 				return;
 			}
 
@@ -2645,7 +2656,7 @@ public:
 			}
 			else
 			{
-				Msg("! Can't set god mode for player with client id %u", client_id.value());
+				Msg("! Невозможно установить бесконечные патроны игроку. Черный ID %u", client_id.value());
 			}
 		}
 		else
