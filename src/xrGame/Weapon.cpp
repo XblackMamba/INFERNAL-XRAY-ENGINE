@@ -649,8 +649,8 @@ BOOL CWeapon::net_Spawn		(CSE_Abstract* DC)
 	m_flagsAddOnState				= E->m_addon_flags.get();
 	m_ammoType						= E->ammo_type;
 
-	if (E->cur_scope < m_scopes.size() && m_scopes.size()>1)
-		m_cur_scope = E->cur_scope;
+	if (E->m_cur_scope < m_scopes.size() && m_scopes.size()>1)
+		m_cur_scope = E->m_cur_scope;
 
 	SetState						(E->wpn_state);
 	SetNextState					(E->wpn_state);
