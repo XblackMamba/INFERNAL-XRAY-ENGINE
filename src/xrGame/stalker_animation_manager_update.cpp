@@ -236,14 +236,12 @@ void CStalkerAnimationManager::update_impl					()
 }
 
 void CStalkerAnimationManager::update						()
-    {
+{
 	START_PROFILE("stalker/client_update/animations")
-	try {
-		update_impl			();
-	}
-	catch(...) {
-		Msg					("! error in stalker with visual %s",*object().cNameVisual());
-		throw;
+		try
+	    {
+		update_impl();
+	    }
 
 		catch (...)
 		{
@@ -258,4 +256,4 @@ void CStalkerAnimationManager::update						()
 			/* avo: end */
 	    }
 	STOP_PROFILE
-    }
+}
