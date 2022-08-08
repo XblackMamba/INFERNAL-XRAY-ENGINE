@@ -417,7 +417,7 @@ void CDemoRecord::IR_OnKeyboardPress	(int dik)
 
 		    }
 }
-#endif // #ifndef MASTER_GOLD
+#endif // #ifndef MASTER_GOLD //no
 
 	if	(dik == DIK_PAUSE)		
 		Device.Pause(!Device.Paused(), TRUE, TRUE, "demo_record");
