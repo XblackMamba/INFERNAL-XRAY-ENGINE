@@ -26,14 +26,16 @@ void xrServer::Process_update(NET_Packet& P, ClientID sender)
 		u32	_pos		= P.r_tell();
 		CSE_Abstract	*E	= ID_to_entity(ID);
 		
-		if (E) {
+		if (E)
+		{
 			//Msg				("sv_import: %d '%s'",E->ID,E->name_replace());
 			E->net_Ready	= TRUE;
 			E->UPDATE_Read	(P);
 
 			if (g_Dump_Update_Read) Msg("* %s : %d - %d", E->name(), size, P.r_tell() - _pos);
 
-			if ((P.r_tell()-_pos) != size)	{
+			/*if ((P.r_tell() - _pos) != size) 
+			{
 				string16	tmp;
 				CLSID2TEXT	(E->m_tClassID,tmp);
 				Debug.fatal	(DEBUG_INFO,
@@ -44,7 +46,7 @@ void xrServer::Process_update(NET_Packet& P, ClientID sender)
 					_pos,
 					E->ID
 				);
-			}
+			}*/
 		}
 		else
 			P.r_advance	(size);
