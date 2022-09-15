@@ -173,3 +173,5 @@ protected:
 										 bool send_hit);
 
 };
+
+//оно живое!
