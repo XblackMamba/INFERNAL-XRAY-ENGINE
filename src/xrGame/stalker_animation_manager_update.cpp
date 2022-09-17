@@ -235,27 +235,25 @@ void CStalkerAnimationManager::update_impl					()
 	torso().synchronize		(m_skeleton_animated,m_legs);
 }
 
-void CStalkerAnimationManager::update						()
-    {
+void CStalkerAnimationManager::update()
+{
 	START_PROFILE("stalker/client_update/animations")
-	try {
-		update_impl			();
+		try {
+		update_impl();
 	}
-	catch(...) {
-		Msg					("! error in stalker with visual %s",*object().cNameVisual());
-		throw;
 
-		catch (...)
-		{
-			Msg("! error in stalker with visual %s", *object().cNameVisual());
-			/* avo: prevent game from crashing */
-			global().reset();
-			head().reset();
-			torso().reset();
-			legs().reset();
-			return;
-			//throw;
-			/* avo: end */
-	    }
-	STOP_PROFILE
-    }
+	catch (...)
+	{
+		Msg("! error in stalker with visual %s", *object().cNameVisual());
+		/* avo: prevent game from crashing */
+		global().reset();
+		head().reset();
+		torso().reset();
+		legs().reset();
+		return;
+		//throw;
+		/* avo: end */
+
+		STOP_PROFILE
+	}
+}
