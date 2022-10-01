@@ -76,6 +76,113 @@ CWeapon::CWeapon()
 	m_crosshair_inertion	= 0.f;
 	m_cur_scope				= NULL;
 	m_bRememberActorNVisnStatus = false;
+
+	UseAltScope = false;
+	ScopeIsHasTexture = false;
+}
+
+const shared_str CWeapon::GetScopeName() const
+{
+	if (UseAltScope)
+	{
+		return m_scopes[m_cur_scope];
+	}
+	else
+	{
+		return pSettings->r_string(m_scopes[m_cur_scope], "scope_name");
+	}
+}
+
+void CWeapon::UpdateAltScope()
+{
+	if (m_eScopeStatus == ALife::eAddonAttachable)
+	{
+		shared_str sectionNeedLoad;
+
+		if (!UseAltScope)
+			return;
+
+		if (IsScopeAttached())
+		{
+			if (pSettings->section_exist(GetNameWithAttachment()))
+			{
+				sectionNeedLoad = GetNameWithAttachment();
+			}
+			else
+			{
+				return;
+			}
+		}
+		else
+		{
+			sectionNeedLoad = m_section_id.c_str();
+		}
+
+		if (!pSettings->section_exist(sectionNeedLoad))
+			return;
+
+		shared_str vis = pSettings->r_string(sectionNeedLoad, "visual");
+
+		if (vis != cNameVisual())
+		{
+			cNameVisual_set(vis);
+		}
+
+		shared_str new_hud = pSettings->r_string(sectionNeedLoad, "hud");
+		if (new_hud != hud_sect)
+		{
+			hud_sect = new_hud;
+		}
+	}
+	else
+	{
+		return;
+	}
+}
+
+shared_str CWeapon::GetNameWithAttachment()
+{
+	string64 str;
+	xr_sprintf(str, "%s_%s", m_section_id.c_str(), GetScopeName().c_str());
+	return (shared_str)str;
+}
+
+int CWeapon::GetScopeX()
+{
+	if (UseAltScope)
+	{
+		if (m_eScopeStatus != ALife::eAddonPermanent && IsScopeAttached())
+		{
+			return pSettings->r_s32(GetNameWithAttachment(), "scope_x");
+		}
+		else
+		{
+			return 0;
+		}
+	}
+	else
+	{
+		return pSettings->r_s32(m_scopes[m_cur_scope], "scope_x");
+	}
+}
+
+int CWeapon::GetScopeY()
+{
+	if (UseAltScope)
+	{
+		if (m_eScopeStatus != ALife::eAddonPermanent && IsScopeAttached())
+		{
+			return pSettings->r_s32(GetNameWithAttachment(), "scope_y");
+		}
+		else
+		{
+			return 0;
+		}
+	}
+	else
+	{
+		return pSettings->r_s32(m_scopes[m_cur_scope], "scope_y");
+	}
 }
 
 CWeapon::~CWeapon		()
@@ -391,36 +498,61 @@ void CWeapon::Load		(LPCSTR section)
 	m_zoom_params.m_bZoomEnabled		= !!pSettings->r_bool(section,"zoom_enabled");
 	m_zoom_params.m_fZoomRotateTime		= pSettings->r_float(section,"zoom_rotate_time");
 
-	if ( m_eScopeStatus == ALife::eAddonAttachable )
+	UseAltScope = pSettings->line_exist(section, "scopes");
+
+	if (UseAltScope)
 	{
-		if(pSettings->line_exist(section, "scopes_sect"))		
+		LPCSTR str = pSettings->r_string(section, "scopes");
+		for (int i = 0, count = _GetItemCount(str); i < count; ++i)
 		{
-			LPCSTR str = pSettings->r_string(section, "scopes_sect");
-			for(int i = 0, count = _GetItemCount(str); i < count; ++i )	
+			string128 scope_section;
+			_GetItem(str, i, scope_section);
+
+			if (!xr_strcmp(scope_section, "none"))
 			{
-				string128						scope_section;
-				_GetItem						(str, i, scope_section);
-				m_scopes.push_back				(scope_section);
+				UseAltScope = 0;
 			}
+			else
+			{
+				m_scopes.push_back(scope_section);
+			}
+
 		}
-		else
-		{
-			m_scopes.push_back(section);
-		}
+
 	}
-	else if( m_eScopeStatus == ALife::eAddonPermanent )
+	if (!UseAltScope)
 	{
-		shared_str scope_tex_name			= pSettings->r_string(cNameSect(), "scope_texture");
-		m_zoom_params.m_fScopeZoomFactor	= pSettings->r_float( cNameSect(), "scope_zoom_factor");
-		if ( !g_dedicated_server )
+		if (m_eScopeStatus == ALife::eAddonAttachable)
 		{
-			m_UIScope				= xr_new<CUIWindow>();
-			if(!pWpnScopeXml)
+			if (pSettings->line_exist(section, "scopes_sect"))
 			{
-				pWpnScopeXml			= xr_new<CUIXml>();
-				pWpnScopeXml->Load		(CONFIG_PATH, UI_PATH, "scopes.xml");
+				LPCSTR str = pSettings->r_string(section, "scopes_sect");
+				for (int i = 0, count = _GetItemCount(str); i < count; ++i)
+				{
+					string128						scope_section;
+					_GetItem(str, i, scope_section);
+					m_scopes.push_back(scope_section);
+				}
 			}
-			CUIXmlInit::InitWindow	(*pWpnScopeXml, scope_tex_name.c_str(), 0, m_UIScope);
+			else
+			{
+				m_scopes.push_back(section);
+			}
+		}
+		else if (m_eScopeStatus == ALife::eAddonPermanent)
+		{
+			shared_str scope_tex_name = pSettings->r_string(cNameSect(), "scope_texture");
+			m_zoom_params.m_fScopeZoomFactor = pSettings->r_float(cNameSect(), "scope_zoom_factor");
+			if (!g_dedicated_server)
+			{
+				m_UIScope = xr_new<CUIWindow>();
+				if (!pWpnScopeXml)
+				{
+					pWpnScopeXml = xr_new<CUIXml>();
+					pWpnScopeXml->Load(CONFIG_PATH, UI_PATH, "scopes.xml");
+				}
+				CUIXmlInit::InitWindow(*pWpnScopeXml, scope_tex_name.c_str(), 0, m_UIScope);
+			}
 		}
 	}
     
@@ -438,6 +570,7 @@ void CWeapon::Load		(LPCSTR section)
 		m_iGrenadeLauncherX = pSettings->r_s32(section,"grenade_launcher_x");
 		m_iGrenadeLauncherY = pSettings->r_s32(section,"grenade_launcher_y");
 	}
+	UpdateAltScope();
 
 	InitAddons();
 	if(pSettings->line_exist(section,"weapon_remove_time"))
@@ -504,7 +637,6 @@ void CWeapon::LoadFireParams		(LPCSTR section)
 };
 
 
-
 BOOL CWeapon::net_Spawn		(CSE_Abstract* DC)
 {
 	m_fRTZoomFactor					= m_zoom_params.m_fScopeZoomFactor;
@@ -516,6 +648,8 @@ BOOL CWeapon::net_Spawn		(CSE_Abstract* DC)
 	iAmmoElapsed					= E->a_elapsed;
 	m_flagsAddOnState				= E->m_addon_flags.get();
 	m_ammoType						= E->ammo_type;
+	if (E->cur_scope < m_scopes.size() && m_scopes.size()>1)
+		m_cur_scope = E->cur_scope;
 	SetState						(E->wpn_state);
 	SetNextState					(E->wpn_state);
 	m_cur_scope						= E->m_cur_scope;
@@ -527,7 +661,7 @@ BOOL CWeapon::net_Spawn		(CSE_Abstract* DC)
 		for(int i = 0; i < iAmmoElapsed; ++i) 
 			m_magazine.push_back(m_DefaultCartridge);
 	}
-
+	UpdateAltScope();
 	UpdateAddonsVisibility();
 	InitAddons();
 
@@ -573,8 +707,7 @@ void CWeapon::net_Export(NET_Packet& P)
 	P.w_u8					(m_ammoType);
 	P.w_u8					((u8)GetState());
 	P.w_u8					((u8)IsZoomed());
-	P.w_u8					(m_cur_scope);
-
+	P.w_u8                  ((u8)m_cur_scope);
 }
 
 void CWeapon::net_Import(NET_Packet& P)
@@ -603,6 +736,11 @@ void CWeapon::net_Import(NET_Packet& P)
 
 	u8 Zoom;
 	P.r_u8					((u8)Zoom);
+	
+	u8 scope;
+	P.r_u8(scope);
+
+	m_cur_scope = scope;
 
 	P.r_u8(m_cur_scope);
 
