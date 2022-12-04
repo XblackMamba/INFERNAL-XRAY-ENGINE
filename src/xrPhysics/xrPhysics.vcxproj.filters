@@ -593,6 +593,5 @@
     <ClInclude Include="icollisiondamagereceiver.h">
       <Filter>physics\damage_receiver</Filter>
     </ClInclude>
-    <ClInclude Include="..\build_config_defines.h" />
   </ItemGroup>
 </Project>
