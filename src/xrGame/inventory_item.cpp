@@ -265,6 +265,16 @@ void CInventoryItem::OnEvent (NET_Packet& P, u16 type)
 			pSyncObj->set_State(state);
 
 		}break;
+	case GE_INSTALL_UPGRADE:
+	{
+		shared_str	upgrade_id;
+		P.r_stringZ(upgrade_id);
+		if (OnServer() || this->object().Remote())
+		{
+			Game().inventory_upgrade_manager().upgrade_install(*this, upgrade_id, true);
+		}
+	}break;
+
 	}
 }
 
@@ -342,10 +352,7 @@ BOOL CInventoryItem::net_Spawn			(CSE_Abstract* DC)
 		m_ItemCurrPlace.value = pSE_InventoryItem->slot;
 
 
-	if ( IsGameTypeSingle() )
-	{
-		net_Spawn_install_upgrades( pSE_InventoryItem->m_upgrades );
-	}
+	net_Spawn_install_upgrades(pSE_InventoryItem->m_upgrades);
  
 
 	if (GameID() != eGameIDSingle)

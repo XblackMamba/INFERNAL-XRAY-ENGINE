@@ -12,6 +12,7 @@
 #include "string_table.h"
 #include "game_cl_base_weapon_usage_statistic.h"
 #include "game_sv_mp_vote_flags.h"
+#include "inventory_upgrade_manager.h"
 
 EGameIDs ParseStringToGameType	(LPCSTR str);
 LPCSTR GameTypeToString			(EGameIDs gt, bool bShort);
@@ -32,6 +33,8 @@ game_cl_GameState::game_cl_GameState()
 	m_bServerControlHits		= true;
 
 	m_WeaponUsageStatistic		= xr_new<WeaponUsageStatistic>();
+
+	m_upgrade_manager = xr_new<inventory::upgrade::Manager>();
 }
 
 game_cl_GameState::~game_cl_GameState()
@@ -44,6 +47,8 @@ game_cl_GameState::~game_cl_GameState()
 	shedule_unregister();
 	xr_delete(m_WeaponUsageStatistic);
 	xr_delete(local_player);
+
+	xr_delete(m_upgrade_manager);
 }
 
 void	game_cl_GameState::net_import_GameTime		(NET_Packet& P)

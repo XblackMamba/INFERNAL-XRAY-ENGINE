@@ -148,7 +148,12 @@ void CUIInventoryUpgradeWnd::InitInventory( CInventoryItem* item, bool can_upgra
 	m_back->Show(false);
 	m_btn_repair->Enable( false );
 	
-	if ( ai().get_alife() && m_inv_item )
+	if (item && item->GetCondition() < 0.99f)
+	{
+		m_btn_repair->Enable(true);
+	}
+
+	if ( /*ai().get_alife() &&*/ m_inv_item)
 	{
 		if ( install_item( *m_inv_item, can_upgrade ) )
 		{

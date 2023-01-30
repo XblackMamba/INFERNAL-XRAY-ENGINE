@@ -20,6 +20,8 @@
 #include "inventory_upgrade.h"
 #include "inventory_upgrade_property.h"
 
+#include "Level.h"
+
 
 UIProperty::UIProperty()
 {

@@ -21,6 +21,8 @@
 #include "inventory_upgrade.h"
 
 #include "UIInventoryUpgradeWnd.h"
+#include "Level.h"
+
 
 UIUpgrade::UIUpgrade( CUIInventoryUpgradeWnd* parent_wnd )
 :m_point(NULL)

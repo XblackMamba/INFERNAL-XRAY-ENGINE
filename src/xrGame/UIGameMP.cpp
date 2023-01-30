@@ -47,6 +47,7 @@ bool UIGameMP::IR_UIOnKeyboardPress(int dik)
 		m_game->AddRewardTask(0); //mp_award_massacre
 	}
 #endif
+
 	return inherited::IR_UIOnKeyboardPress(dik);
 }
 
